@@ -15,6 +15,9 @@ test('student builds a real Blockly program, can undo/redo, and completes the kn
   await english(page);
   await expect(page.getByRole('button', { name: 'e8 Black King', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'e8 Black King', exact: true }).click();
+  await expect(page.locator('.selected-piece-card')).toHaveCount(0);
+  await expect(page.locator('.legal-dot')).toHaveCount(0);
+  await page.getByRole('button', { name: 'g1 White Knight', exact: true }).click();
   await expect(page.locator('.selected-piece-card .coordinate-tag')).toHaveText('g1');
   await page.getByRole('button', { name: 'Knight g1 ↑2 ←1  f3', exact: true }).click();
   await expect(page.locator('.block-count')).toContainText('1 blocks');
@@ -93,6 +96,7 @@ test('teacher imports PGN variations and saves it as a new level',async({page})=
 
 test('black side, castling, promotion choices, engine MultiPV, and mobile layout work',async({page})=>{
   await english(page,'#/play/night-kingdom');
+  await page.getByRole('button',{name:'b3 Black Queen',exact:true}).click();
   await expect(page.locator('.selected-piece-card h3')).toHaveText('Black queen');
   await page.getByRole('button',{name:'Queen b3 ↓ 1 b2',exact:true}).click();
   await page.getByRole('button',{name:/^Run code/}).click();

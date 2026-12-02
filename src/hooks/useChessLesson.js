@@ -29,7 +29,8 @@ export function useChessLesson(puzzle, { sound, reducedMotion, exploration, onCo
   const [fen, setFen] = useState(initial.game.fen());
   const [status, setStatus] = useState('idle');
   const [feedback, setFeedback] = useState('ready');
-  const [selected, setSelected] = useState(() => puzzle.select || ownPieces(initial.game, puzzle.studentColor).find(p => p.moves.length)?.square || null);
+  // Start with no piece selected: pre-selecting would reveal the solution's first move.
+  const [selected, setSelected] = useState(null);
   const [lastMove, setLastMove] = useState(null);
   const [mistakeMove, setMistakeMove] = useState(null);
   const [processed, setProcessed] = useState(initial.processed);
@@ -138,7 +139,7 @@ export function useChessLesson(puzzle, { sound, reducedMotion, exploration, onCo
     if (snapshot) for (const uci of snapshot.moves) game.move(fromUci(uci));
     gameRef.current = game; countRef.current = snapshot?.studentMoves || 0; processedRef.current = new Set(snapshot?.processed || []);
     setStudentMoves(countRef.current); setProcessed([...processedRef.current]); publish(null);
-    setSelected(puzzle.select && game.get(puzzle.select)?.color === puzzle.studentColor ? puzzle.select : ownPieces(game, puzzle.studentColor).find(p => p.moves.length)?.square || null);
+    setSelected(null);
     setStatus('idle'); setFeedback('ready'); setInvalidBlock(null); setMistakeMove(null); setActiveBlock(null); setHint(null); hintLevel.current = 0;
     persist();
   }
