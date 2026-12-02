@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { importPgn } from '../../src/services/importers.js';
+import { seedExamples } from './seedExamples.js';
 
 const opening = readFileSync(new URL('../fixtures/opening-study.pgn', import.meta.url), 'utf8');
 const windmill = readFileSync(new URL('../fixtures/lichess-study.pgn', import.meta.url), 'utf8');
@@ -79,6 +80,7 @@ test('a previously saved PGN receives its full endpoint when reopened', async ({
 });
 
 test('Run reports an empty program instead of stopping silently', async ({ page }) => {
+  await seedExamples(page);
   await page.goto('/#/play/knight-hop');
   await page.getByRole('button', { name: /^Run code/ }).click();
   await expect(page.getByRole('alert')).toContainText('Add a move block');

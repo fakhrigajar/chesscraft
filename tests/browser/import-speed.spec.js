@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { lessons } from '../../src/data/lessons.js';
 import { importPgn, importLichessData } from '../../src/services/importers.js';
 
 const study = readFileSync(new URL('../fixtures/lichess-study.pgn', import.meta.url), 'utf8');
@@ -49,7 +50,7 @@ test('the supplied study previews without an engine download and repeated previe
   await page.getByLabel('I have reviewed and confirmed the objective').check();
   await page.getByRole('button', { name: 'Save & play', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Capture the opponent’s queen!', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Lesson 10: The Windmill. Puzzles.: Exercise # 1', exact: true })).toHaveAttribute('aria-current', 'step');
+  await expect(page.getByRole('button', { name: `Lesson ${lessons.length + 1}: The Windmill. Puzzles.: Exercise # 1`, exact: true })).toHaveAttribute('aria-current', 'step');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('chesscraft.v1.puzzles'))[0].objective.moves)).toBe(12);
 });
 

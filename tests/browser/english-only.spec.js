@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { lessons } from '../../src/data/lessons.js';
+import { exampleLessons } from '../fixtures/exampleLessons.js';
+import { seedExamples } from './seedExamples.js';
 
 const legacyPuzzle = {
-  ...lessons[0], id: 'legacy-puzzle', title: 'Original saved title',
+  ...exampleLessons[0], id: 'legacy-puzzle', title: 'Original saved title',
   titleEn: 'My saved English puzzle', description: 'Original saved description',
   descriptionEn: 'My saved English instructions.', source: { type: 'teacher' },
 };
@@ -18,6 +20,7 @@ test('legacy language settings, puzzles, and workspaces open in English without 
     localStorage.setItem('chesscraft.v1.workspace.knight-hop', JSON.stringify({ blocks: { languageVersion: 0, blocks: [{ type: 'chess_start', id: 'legacy-start', x: 30, y: 34, fields: { TITLE: '\u0042a\u015flayanda' } }] } }));
     localStorage.setItem('english-test-seeded', 'true');
   }, legacyPuzzle);
+  await seedExamples(page);
   await page.goto('/#/play/knight-hop');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page).toHaveTitle('Chesscraft · Little moves, big adventures');
@@ -28,7 +31,7 @@ test('legacy language settings, puzzles, and workspaces open in English without 
   await page.getByRole('button', { name: 'Home', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Little moves.*Big adventures/ })).toBeVisible();
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Play & learn', exact: true }).click();
-  const level = page.getByRole('button', { name: `Lesson 10: ${legacyPuzzle.titleEn}`, exact: true });
+  const level = page.getByRole('button', { name: `Lesson ${lessons.length + exampleLessons.length + 1}: ${legacyPuzzle.titleEn}`, exact: true });
   await level.click();
   await expect(level).toHaveAttribute('aria-current', 'step');
   await expect(page.getByRole('heading', { name: 'Help your knight reach f3!', exact: true })).toBeVisible();

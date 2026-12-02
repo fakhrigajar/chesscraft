@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { seedExamples } from './seedExamples.js';
+
+test.beforeEach(({ page }) => seedExamples(page));
 
 async function openProgram(page) {
   await page.goto('/#/play/knight-hop');

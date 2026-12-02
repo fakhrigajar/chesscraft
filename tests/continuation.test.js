@@ -5,7 +5,7 @@ import { Chess, fromUci, toUci } from '../src/services/chess.js';
 import { importPgn, importLichessData } from '../src/services/importers.js';
 import { recordedContinuation } from '../src/services/continuation.js';
 import { validateStudentMove, opponentMove } from '../src/services/validation.js';
-import { lessons } from '../src/data/lessons.js';
+import { exampleLessons } from './fixtures/exampleLessons.js';
 
 const study = () => importPgn(readFileSync(new URL('./fixtures/lichess-study.pgn', import.meta.url), 'utf8'));
 const noEngine = { analyze() { assert.fail('A verified source continuation must not wait for engine analysis'); } };
@@ -67,7 +67,7 @@ test('a line that reaches a draw before its goal cannot be used as a source cont
 });
 
 test('positions outside a verified continuation and incorrect moves still get a legal engine reply', async () => {
-  const puzzle = lessons.find(p => p.id === 'royal-team');
+  const puzzle = exampleLessons.find(p => p.id === 'royal-team');
   const game = new Chess(puzzle.initialFen);
   game.move(fromUci('c6b6'));
   let calls = 0;

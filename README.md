@@ -37,7 +37,7 @@ The workspace supports destination dropdowns, drag reordering, accessible reorde
 
 **Step-by-step mode** is the default: add a move, run it, then plan after the reply. **Plan ahead** previews queued moves with Stockfish's predicted defensive replies, allowing several student moves to be built before running. Predictions are revalidated during actual execution; stale blocks stop execution safely.
 
-Nine verified example lessons cover knight and pawn movement, queen capture, a knight fork, multiple mate-in-one solutions, a two-turn forced mate, Black to move, promotion, and castling.
+The built-in lessons are 22 **Remove the defender** levels (`src/data/removeDefender.js`), taken one by one from the teacher's PGN collection (puzzles 1–23; 17 repeats 5 and is left out, and 10 had no moves, so its line comes from Stockfish). Each level shows its own goal text. Levels whose obvious capture would also allow a plain trade use the recorded line, with other moves checked by Stockfish; the rest use a capture or mate-in-2 goal.
 
 ## Imports
 

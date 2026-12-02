@@ -1,7 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { lessons } from '../../src/data/lessons.js';
+import { exampleLessons } from '../fixtures/exampleLessons.js';
+import { seedExamples } from './seedExamples.js';
 
-async function english(page, path = '') {
+async function english(page, path = '#/play/knight-hop') {
+  await seedExamples(page);
   await page.goto(`/${path}`);
   await expect(page.getByRole('heading', { name: 'Move blocks' })).toBeVisible();
   await expect(page.locator('.blocklySvg')).toBeVisible();
@@ -82,7 +86,7 @@ test('teacher imports PGN variations and saves it as a new level',async({page})=
   await page.getByLabel('I have reviewed and confirmed the objective').check();
   await page.getByRole('button',{name:'Save & play',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Checkmate the opponent’s king in 1 move!',exact:true})).toBeVisible();
-  const level=page.getByRole('navigation',{name:'Puzzle levels'}).getByRole('button',{name:'Lesson 10: Browser tested puzzle',exact:true});
+  const level=page.getByRole('navigation',{name:'Puzzle levels'}).getByRole('button',{name:`Lesson ${lessons.length+exampleLessons.length+1}: Browser tested puzzle`,exact:true});
   await expect(level).toHaveAttribute('aria-current','step');
   expect(consoleErrors).toEqual([]);
 });
@@ -110,8 +114,8 @@ test('black side, castling, promotion choices, engine MultiPV, and mobile layout
 
 test('desktop view has no runtime errors or missing font assets, and sound starts on',async({page})=>{
   const errors=[],failed=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)failed.push(`${r.status()} ${r.url()}`);});
-  await page.goto('/');
-  await expect(page.getByRole('heading',{name:'Help your knight reach f3!'})).toBeVisible();
+  await page.goto('/#/play');
+  await expect(page.getByRole('heading',{name:lessons[0].goal,exact:true})).toBeVisible();
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:'test-results/chesscraft-desktop.png',fullPage:true});
   await expect(page.getByRole('button',{name:'Sound on',exact:true})).toHaveAttribute('aria-pressed','true');

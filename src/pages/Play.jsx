@@ -65,7 +65,8 @@ export function Play({
     [previewLast, setPreviewLast] = useState(null);
   const flipped = puzzle.studentColor === "b";
   const currentIndex = puzzles.findIndex((p) => p.id === puzzle.id);
-  const goal = objectiveDescription(puzzle.objective);
+  // Built-in lessons may name their goal (for example, "Remove the defender…").
+  const goal = puzzle.goal || objectiveDescription(puzzle.objective);
   const goalMoves = puzzle.objective.moves || 1;
   const activeFen =
     planMode && previewFen && !game.busy ? previewFen : game.fen;

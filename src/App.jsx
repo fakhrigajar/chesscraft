@@ -9,7 +9,8 @@ import { lessons } from './data/lessons.js';
 
 import { readStore, writeStore, savePuzzle, normalizePuzzle } from './services/storage.js';
 
-function currentRoute() { const [route,id] = location.hash.replace(/^#\/?/,'').split('/'); return { route: ['home','play','add'].includes(route) ? route : 'play', id }; }
+function currentRoute() { const [route,id] = location.hash.replace(/^#\/?/,'').split('/'); return { route: ['home','play','add'].includes(route) ? route : 'home', id }; }
+if (!location.hash) history.replaceState(null, '', '#/home');
 export default function App() {
   const [route,setRoute]=useState(currentRoute), [customPuzzles,setCustomPuzzles]=useState(()=>readStore('puzzles',[]).map(normalizePuzzle)), [progress,setProgress]=useState(()=>readStore('progress',{})), [settings,setSettings]=useState(()=>{
     const saved=readStore('settings',{});

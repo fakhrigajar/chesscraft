@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { seedExamples } from './seedExamples.js';
+
+test.beforeEach(({ page }) => seedExamples(page));
 
 // SHA-256 of the unmodified clips served by the referenced Code.org lesson.
 const soundHashes = {

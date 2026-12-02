@@ -1,7 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { lessons } from '../../src/data/lessons.js';
+import { exampleLessons } from '../fixtures/exampleLessons.js';
+import { seedExamples } from './seedExamples.js';
 
 async function openPlay(page, lesson = 'knight-hop') {
+  await seedExamples(page);
   await page.goto(`/#/play/${lesson}`);
   await expect(page.locator('.blocklySvg')).toBeVisible();
 }
@@ -80,14 +83,14 @@ test('help and completion dialogs are centered horizontally and vertically', asy
 });
 
 test('saved puzzles become levels that scroll sideways', async ({ page }) => {
-  const saved = Array.from({ length: 15 }, (_, i) => ({ ...lessons[0], id: `saved-${i}`, title: `Saved puzzle ${i + 1}`, source: { type: 'pgn' } }));
+  const saved = Array.from({ length: 15 }, (_, i) => ({ ...exampleLessons[0], id: `saved-${i}`, title: `Saved puzzle ${i + 1}`, source: { type: 'pgn' } }));
   await page.addInitScript(puzzles => { if (!localStorage.getItem('chesscraft.v1.puzzles')) localStorage.setItem('chesscraft.v1.puzzles', JSON.stringify(puzzles)); }, saved);
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/#/play/saved-14');
     await expect(page.locator('.chessboard-frame')).toBeVisible();
     const levels = page.getByRole('navigation', { name: 'Puzzle levels' });
-    await expect(levels.getByRole('button')).toHaveCount(24);
+    await expect(levels.getByRole('button')).toHaveCount(lessons.length + 15);
     await expect.poll(() => levels.evaluate(nav => nav.scrollWidth > nav.clientWidth)).toBe(true);
     const navBox = await levels.boundingBox(), currentBox = await levels.locator('[aria-current=step]').boundingBox();
     expect(currentBox.x).toBeGreaterThanOrEqual(navBox.x);
